@@ -14,7 +14,8 @@ cupboards and cans, and move things between your stock and the Shopping List add
   minimum stock), plus a search box
 - **Shopping List integration** – send an item to the shopping list with one tap, and
   put away checked-off shopping items into the pantry ("Einkauf einräumen")
-- **Import** – paste text or load a CSV file, with an editable preview
+- **Import** – paste text or load a CSV file, with an editable preview (examples in
+  [DOCS.md](DOCS.md#import))
 - **Persistent storage** – all data lives in `/data/pantry.db` (SQLite), included in HA
   backups
 

@@ -15,7 +15,8 @@ A fast, mobile-friendly shopping list add-on for Home Assistant.
   removed with ✕
 - Custom markers per item (e.g. "Angebot" / "A"), shown as coloured badges; typing
   `Milch (A)` sets the marker with short code `A` automatically
-- Import from pasted text or CSV files with an editable preview (menu ⋯ → Importieren)
+- Import from pasted text or CSV files with an editable preview (menu ⋯ → Importieren,
+  see [Import](#import))
 - A direct REST API (port `8099`), separate from the Ingress UI, for Home Assistant
   automations
 - All data stored locally in `/data/shoppinglist.db` – survives restarts and backups
@@ -39,7 +40,7 @@ The default list is created automatically on first start.
 
 ### Categories
 
-Click **🏷️ Kategorien** in the header (top right) to open the category manager.
+Open the menu **⋯** in the header (top right) → **🏷️ Kategorien** to manage categories.
 Categories are shared across all lists. Create or delete them here, and drag the
 **⠿** handle to reorder them — the order applies everywhere categories are shown.
 
@@ -47,6 +48,53 @@ Categories are shared across all lists. Create or delete them here, and drag the
 
 - Use the form at the top to add an item to any category.
 - Click **+** next to a category heading to add directly into that category without touching the top form.
+
+### Markers
+
+Menu **⋯** → **🔖 Markierungen** manages markers such as "Angebot" (short code `A`).
+Toggle them per item in the add and edit forms; they show up as coloured badges.
+Typing `Milch (A)` sets the marker with short code `A` and stores the item as `Milch`;
+unknown codes like `(X)` stay part of the name.
+
+### Import
+
+Menu **⋯** → **📥 Importieren**: paste text or choose a `.txt` / `.csv` file, press
+**Vorschau**, adjust or untick rows, then import into the current list. Categories are
+filled in from what you used for the same name before.
+
+**Text** – one item per line:
+
+```
+- 2x Milch (A)
+500 g Mehl
+1,5 kg Kartoffeln
+3 Eier
+* Brot
+[ ] Butter
+```
+
+- Bullets (`-`, `*`, `•`, `[ ]`, `1.`) and empty lines are ignored.
+- A leading number becomes the quantity: `2x`, `3`, `500 g`, `1,5 kg`, `2 Dosen`, …
+- Short codes of existing markers at the end, like `(A)`, become markers.
+
+**CSV** – comma, semicolon or tab separated; columns are found by their header:
+
+```
+Artikel;Menge;Kategorie;Markierung
+Milch;2;Milchprodukte;A
+Kaffee, gemahlen;1;;
+Brot;;Backwaren;
+```
+
+| Column | Accepted headers |
+|---|---|
+| Name (required) | `Artikel`, `Name`, `Produkt`, `Bezeichnung`, `Item`, `Was` |
+| Quantity | `Menge`, `Anzahl`, `Stück`, `Quantity`, `Qty` |
+| Category | `Kategorie`, `Abteilung`, `Gruppe`, `Category` (matched by name) |
+| Markers | `Markierung`, `Markierungen`, `Tags`, `Marker` (short codes or names, separated by space or comma) |
+
+Without a recognised header row, the first column is the name and the second the
+quantity. Values containing the separator must be quoted, e.g. `"Kaffee, gemahlen"`.
 
 ### Editing and deleting items
 

@@ -10,6 +10,8 @@ A fast, mobile-friendly shopping list add-on for Home Assistant.
 - **Quick-add per category** – tap **+** next to a category heading to add directly into that category
 - **Check off & clear** – tick items as you shop; delete individually or use "Erledigte löschen" to bulk-remove finished items
 - **Automation-friendly** – a REST API on port `8099`, separate from the Ingress UI, optionally protected by an `api_key` (see [DOCS.md](DOCS.md))
+- **Suggestions, markers and import** – suggestions while typing, custom markers such
+  as "Angebot", and import from text or CSV (examples in [DOCS.md](DOCS.md#import))
 - **Persistent storage** – all data lives in `/data/shoppinglist.db` (a plain SQLite file), survives restarts and is included in HA backups
 
 ## Installation
