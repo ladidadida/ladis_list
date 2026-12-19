@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Item } from '../api/client'
-import { useCategories, useDeleteItem, useToggleItem, useUpdateItem } from '../hooks/useShoppingList'
+import { useCategories, useDeleteItem, useMarkers, useToggleItem, useUpdateItem } from '../hooks/useShoppingList'
+import { MarkerBadge, MarkerPicker } from './Markers'
 
 const LONG_PRESS_MS = 500
 
@@ -14,11 +15,14 @@ export default function ItemRow({ item, listId }: Props) {
   const remove = useDeleteItem(listId)
   const update = useUpdateItem(listId)
   const { data: categories = [] } = useCategories()
+  const { data: markers = [] } = useMarkers()
+  const itemMarkers = markers.filter((m) => item.marker_ids.includes(m.id))
 
   const [editing, setEditing] = useState(false)
   const [editName, setEditName] = useState(item.name)
   const [editQuantity, setEditQuantity] = useState(item.quantity ?? '')
   const [editCategoryId, setEditCategoryId] = useState<number | null>(item.category_id)
+  const [editMarkerIds, setEditMarkerIds] = useState<number[]>(item.marker_ids)
   const nameRef = useRef<HTMLInputElement>(null)
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const didLongPress = useRef(false)
@@ -27,6 +31,7 @@ export default function ItemRow({ item, listId }: Props) {
     setEditName(item.name)
     setEditQuantity(item.quantity ?? '')
     setEditCategoryId(item.category_id)
+    setEditMarkerIds(item.marker_ids)
     setEditing(true)
     setTimeout(() => nameRef.current?.focus(), 0)
   }
@@ -61,7 +66,15 @@ export default function ItemRow({ item, listId }: Props) {
     const trimmed = editName.trim()
     if (!trimmed) return
     update.mutate(
-      { id: item.id, data: { name: trimmed, quantity: editQuantity.trim() || null, category_id: editCategoryId } },
+      {
+        id: item.id,
+        data: {
+          name: trimmed,
+          quantity: editQuantity.trim() || null,
+          category_id: editCategoryId,
+          marker_ids: editMarkerIds,
+        },
+      },
       { onSuccess: () => setEditing(false) },
     )
   }
@@ -93,6 +106,7 @@ export default function ItemRow({ item, listId }: Props) {
               className="w-24 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
             />
           </div>
+          <MarkerPicker markers={markers} selected={editMarkerIds} onChange={setEditMarkerIds} />
           {categories.length > 0 && (
             <select
               value={editCategoryId ?? ''}
@@ -152,6 +166,13 @@ export default function ItemRow({ item, listId }: Props) {
         className={`flex-1 text-sm select-none touch-none ${item.checked ? 'line-through text-gray-400' : 'text-gray-800'}`}
       >
         {item.name}
+        {itemMarkers.length > 0 && (
+          <span className="ml-1.5 inline-flex gap-1 align-middle">
+            {itemMarkers.map((m) => (
+              <MarkerBadge key={m.id} marker={m} dimmed={item.checked} />
+            ))}
+          </span>
+        )}
         {item.quantity && (
           <span className="ml-2 text-xs text-gray-400">{item.quantity}</span>
         )}

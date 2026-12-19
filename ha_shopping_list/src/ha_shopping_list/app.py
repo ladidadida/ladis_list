@@ -19,8 +19,11 @@ from starlette.types import ASGIApp
 
 from .database import create_db_and_tables, get_engine
 from .models.category import CategoryDB
+from .models.marker import MarkerDB
 from .models.shopping_list import ShoppingListDB
-from .routers import categories, items, shopping_lists
+from .routers import categories, importer, items, markers, shopping_lists, suggestions
+from .services import items as item_service
+from .services import suggestions as suggestion_service
 from .settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -161,6 +164,31 @@ def _seed_categories() -> None:
     logger.info("Seeded %d default categories.", len(_DEFAULT_CATEGORIES))
 
 
+_DEFAULT_MARKERS: list[tuple[str, str, str]] = [
+    ("Angebot", "A", "#f59e0b"),
+]
+
+
+def _seed_markers() -> None:
+    with Session(get_engine()) as session:
+        if session.exec(select(MarkerDB)).first() is not None:
+            return
+        for order, (name, short, color) in enumerate(_DEFAULT_MARKERS):
+            session.add(MarkerDB(name=name, short=short, color=color, sort_order=order))
+        session.commit()
+    logger.info("Seeded %d default markers.", len(_DEFAULT_MARKERS))
+
+
+def _migrate_item_data() -> None:
+    with Session(get_engine()) as session:
+        converted = item_service.convert_name_tags(session)
+        seeded = suggestion_service.seed_from_items(session)
+    if converted:
+        logger.info("Converted name tags of %d items into markers.", converted)
+    if seeded:
+        logger.info("Seeded suggestions from %d existing items.", seeded)
+
+
 def _ensure_db_permissions() -> None:
     db_path = str(get_settings().db_path)
     if os.path.exists(db_path):
@@ -175,6 +203,8 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
     default_list_id = _seed_default_list()
     _assign_orphan_items(default_list_id)
     _seed_categories()
+    _seed_markers()
+    _migrate_item_data()
     logger.info("ha-shopping-list started.")
     yield
 
@@ -194,6 +224,9 @@ def create_app() -> FastAPI:
     app.include_router(categories.router, prefix="/api/v1")
     app.include_router(items.router, prefix="/api/v1")
     app.include_router(shopping_lists.router, prefix="/api/v1")
+    app.include_router(markers.router, prefix="/api/v1")
+    app.include_router(suggestions.router, prefix="/api/v1")
+    app.include_router(importer.router, prefix="/api/v1")
 
     # Serve the React SPA when the build artefact is present.
     # Non-editable installs (Docker): frontend is bundled inside the package.

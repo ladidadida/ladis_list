@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 
 from ..database import get_session
-from ..models.item import ItemCreate, ItemRead, ItemUpdate
+from ..models.item import ItemBulkCreate, ItemCreate, ItemRead, ItemUpdate
 from ..services import items as svc
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -18,12 +18,19 @@ def get_items(
     list_id: int | None = Query(default=None),
     session: Session = Depends(get_session),
 ) -> list[ItemRead]:
-    return svc.list_items(session, checked, list_id)  # type: ignore[return-value]
+    return svc.list_items(session, checked, list_id)
 
 
 @router.post("", response_model=ItemRead, status_code=201)
 def post_item(data: ItemCreate, session: Session = Depends(get_session)) -> ItemRead:
-    return svc.create_item(session, data)  # type: ignore[return-value]
+    return svc.create_item(session, data)
+
+
+@router.post("/bulk", response_model=list[ItemRead], status_code=201)
+def post_items_bulk(
+    data: ItemBulkCreate, session: Session = Depends(get_session)
+) -> list[ItemRead]:
+    return svc.create_items_bulk(session, data)
 
 
 @router.patch("/{item_id}", response_model=ItemRead)
@@ -35,7 +42,7 @@ def patch_item(
     item = svc.update_item(session, item_id, data)
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
-    return item  # type: ignore[return-value]
+    return item
 
 
 @router.delete("/{item_id}", status_code=204)

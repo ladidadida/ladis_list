@@ -120,11 +120,34 @@ Goal: installable and runnable as a local HA add-on.
 
 These items are explicitly deferred until Phase 1–4 are stable.
 
-- [ ] **Recipe module hook** – dedicated endpoint `POST /api/v1/items/bulk` for external services to push a list of items at once
+- [x] **Recipe module hook** – dedicated endpoint `POST /api/v1/items/bulk` for external services to push a list of items at once
 - [ ] **Pantry / stock integration** – link items to a stock level; automatically add to list when stock drops below threshold
 - [ ] **Sharing / multi-user** – per-session write tokens so multiple household members can edit concurrently
 - [ ] **Offline support** – Service Worker + background sync for poor-connectivity environments
-- [ ] **Import / Export** – CSV or JSON round-trip for backup and migration
+- [ ] **Import / Export** – CSV or JSON round-trip for backup and migration (import of text/CSV done in Phase 6; export and Excel still open)
+
+---
+
+## Phase 6 – Everyday Convenience ✅
+
+Requested by the household after daily use (2026-12-19).
+
+- [x] **Suggestions while typing** – `suggestion` table remembers every added name
+      (use count, last use, last category); `GET /api/v1/suggestions?q=` ranks by
+      frequency + recency; `DELETE /api/v1/suggestions/{id}` forgets typos. Omitting
+      `category_id` on item creation fills in the remembered category. Pruned once
+      the table exceeds 500 entries (only single-use entries older than 90 days).
+      Seeded from existing items on first start.
+- [x] **Markers** – user-defined per-item labels (`marker`, `item_marker` tables,
+      `/api/v1/markers` CRUD, `marker_ids` on items). Seeded with "Angebot (A)".
+      A trailing `(A)` in an item name is converted into the marker with that short
+      code (also applied once to existing items on startup); unknown codes stay in
+      the name.
+- [x] **Import (text, CSV)** – `POST /api/v1/import/preview` parses pasted text or
+      CSV into editable rows; `POST /api/v1/items/bulk` creates them (also serves as
+      the "recipe module hook" from Phase 5). Excel import deferred.
+- [x] REWE shopping-list sync evaluated and rejected: no public API, the app API
+      requires an extracted mTLS client certificate plus a per-user OAuth token.
 
 ---
 

@@ -10,6 +10,12 @@ A fast, mobile-friendly shopping list add-on for Home Assistant.
 - Inline item editing (name, quantity, category)
 - Quick-add row directly below each category
 - Individual item delete, or bulk-delete all checked (done) items per list
+- Suggestions while typing, based on everything you added before (frequent and
+  recent items first, including their last category); unwanted suggestions can be
+  removed with ✕
+- Custom markers per item (e.g. "Angebot" / "A"), shown as coloured badges; typing
+  `Milch (A)` sets the marker with short code `A` automatically
+- Import from pasted text or CSV files with an editable preview (menu ⋯ → Importieren)
 - A direct REST API (port `8099`), separate from the Ingress UI, for Home Assistant
   automations
 - All data stored locally in `/data/shoppinglist.db` – survives restarts and backups
@@ -74,6 +80,13 @@ GET/POST   /api/v1/items?list_id=&checked=
 PATCH      /api/v1/items/{id}
 DELETE     /api/v1/items/{id}
 DELETE     /api/v1/items?checked=true&list_id=  (bulk-delete checked items)
+POST       /api/v1/items/bulk              (body: {"list_id": 1, "items": [{"name": "Milk"}, ...]})
+GET/POST   /api/v1/markers
+PATCH      /api/v1/markers/{id}
+DELETE     /api/v1/markers/{id}
+GET        /api/v1/suggestions?q=
+DELETE     /api/v1/suggestions/{id}
+POST       /api/v1/import/preview          (body: {"format": "text"|"csv", "content": "..."})
 ```
 
 Example – add an item from an automation:
@@ -90,8 +103,9 @@ Content-Type: application/json
 }
 ```
 
-`list_id`/`category_id` are optional; omitting `list_id` leaves the item unassigned
-to any list. Full request/response schemas are in the OpenAPI docs at `/docs` on
+`list_id`/`category_id`/`marker_ids` are optional; omitting `list_id` leaves the item
+unassigned to any list, omitting `category_id` uses the category remembered for that
+name. Full request/response schemas are in the OpenAPI docs at `/docs` on
 port `8099`.
 
 ## Backup

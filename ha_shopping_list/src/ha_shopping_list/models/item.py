@@ -26,6 +26,12 @@ class ItemCreate(SQLModel):
     quantity: str | None = None
     category_id: int | None = None
     list_id: int | None = None
+    marker_ids: list[int] = Field(default_factory=list)
+
+
+class ItemBulkCreate(SQLModel):
+    list_id: int | None = None
+    items: list[ItemCreate] = Field(min_length=1, max_length=500)
 
 
 class ItemUpdate(SQLModel):
@@ -34,7 +40,9 @@ class ItemUpdate(SQLModel):
     checked: bool | None = None
     category_id: int | None = None
     list_id: int | None = None
+    marker_ids: list[int] | None = None
 
 
 class ItemRead(ItemBase):
     id: int
+    marker_ids: list[int] = Field(default_factory=list)

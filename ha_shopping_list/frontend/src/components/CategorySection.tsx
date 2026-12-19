@@ -31,7 +31,7 @@ function InlineAddRow({
     const trimmed = name.trim()
     if (!trimmed) return
     createItem.mutate(
-      { name: trimmed, category_id: categoryId },
+      categoryId !== null ? { name: trimmed, category_id: categoryId } : { name: trimmed },
       { onSuccess: () => setName('') },
     )
   }

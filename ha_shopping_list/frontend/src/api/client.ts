@@ -30,13 +30,15 @@ export interface Item {
   checked: boolean
   category_id: number | null
   list_id: number | null
+  marker_ids: number[]
 }
 
 export interface ItemCreate {
   name: string
-  quantity?: string
+  quantity?: string | null
   category_id?: number | null
   list_id?: number | null
+  marker_ids?: number[]
 }
 
 export interface ItemUpdate {
@@ -45,6 +47,7 @@ export interface ItemUpdate {
   checked?: boolean
   category_id?: number | null
   list_id?: number | null
+  marker_ids?: number[]
 }
 
 export interface CategoryCreate {
@@ -55,6 +58,40 @@ export interface CategoryCreate {
 export interface CategoryReorderItem {
   id: number
   sort_order: number
+}
+
+export interface Marker {
+  id: number
+  name: string
+  short: string
+  color: string
+  sort_order: number
+}
+
+export interface MarkerCreate {
+  name: string
+  short: string
+  color?: string
+  sort_order?: number
+}
+
+export type MarkerUpdate = Partial<MarkerCreate>
+
+export interface Suggestion {
+  id: number
+  name: string
+  category_id: number | null
+  use_count: number
+}
+
+export type ImportFormat = 'text' | 'csv'
+
+export interface ImportRow {
+  name: string
+  quantity: string | null
+  category_id: number | null
+  marker_ids: number[]
+  unknown_category: string | null
 }
 
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
@@ -114,3 +151,38 @@ export const deleteCheckedItems = (listId?: number) =>
     listId !== undefined ? `/items?checked=true&list_id=${listId}` : '/items?checked=true',
     { method: 'DELETE' },
   )
+
+export const createItemsBulk = (listId: number | undefined, items: ItemCreate[]) =>
+  request<Item[]>('/items/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ list_id: listId ?? null, items }),
+  })
+
+// ─── Markers ──────────────────────────────────────────────────────────────────
+
+export const fetchMarkers = () => request<Marker[]>('/markers')
+
+export const createMarker = (data: MarkerCreate) =>
+  request<Marker>('/markers', { method: 'POST', body: JSON.stringify(data) })
+
+export const updateMarker = (id: number, data: MarkerUpdate) =>
+  request<Marker>(`/markers/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
+
+export const deleteMarker = (id: number) =>
+  request<void>(`/markers/${id}`, { method: 'DELETE' })
+
+// ─── Suggestions ──────────────────────────────────────────────────────────────
+
+export const fetchSuggestions = (q: string) =>
+  request<Suggestion[]>(`/suggestions?q=${encodeURIComponent(q)}`)
+
+export const deleteSuggestion = (id: number) =>
+  request<void>(`/suggestions/${id}`, { method: 'DELETE' })
+
+// ─── Import ───────────────────────────────────────────────────────────────────
+
+export const previewImport = (format: ImportFormat, content: string) =>
+  request<ImportRow[]>('/import/preview', {
+    method: 'POST',
+    body: JSON.stringify({ format, content }),
+  })

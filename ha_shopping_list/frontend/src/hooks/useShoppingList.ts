@@ -1,5 +1,15 @@
+import { useEffect, useState } from 'react'
 import {
   createCategory,
+  createItemsBulk,
+  createMarker,
+  deleteMarker,
+  deleteSuggestion,
+  fetchMarkers,
+  fetchSuggestions,
+  updateMarker,
+  type MarkerCreate,
+  type MarkerUpdate,
   createItem,
   createList,
   deleteCategory,
@@ -17,10 +27,12 @@ import {
   type ItemUpdate,
   type ShoppingListCreate,
 } from '../api/client'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const LISTS_KEY = ['lists'] as const
 export const CATEGORIES_KEY = ['categories'] as const
+export const MARKERS_KEY = ['markers'] as const
+export const SUGGESTIONS_KEY = ['suggestions'] as const
 export const ITEMS_KEY = (listId?: number): readonly (string | number)[] =>
   listId !== undefined ? ['items', listId] : ['items']
 
@@ -113,7 +125,10 @@ export function useCreateItem(listId?: number) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (data: ItemCreate) => createItem({ ...data, list_id: listId ?? null }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ITEMS_KEY(listId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ITEMS_KEY(listId) })
+      qc.invalidateQueries({ queryKey: SUGGESTIONS_KEY })
+    },
   })
 }
 
@@ -148,5 +163,79 @@ export function useDeleteCheckedItems(listId?: number) {
   return useMutation({
     mutationFn: () => deleteCheckedItems(listId),
     onSuccess: () => qc.invalidateQueries({ queryKey: ITEMS_KEY(listId) }),
+  })
+}
+
+export function useCreateItemsBulk(listId?: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (items: ItemCreate[]) => createItemsBulk(listId, items),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ITEMS_KEY(listId) })
+      qc.invalidateQueries({ queryKey: SUGGESTIONS_KEY })
+    },
+  })
+}
+
+// ─── Markers ──────────────────────────────────────────────────────────────────
+
+export function useMarkers() {
+  return useQuery({ queryKey: MARKERS_KEY, queryFn: fetchMarkers })
+}
+
+export function useCreateMarker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data: MarkerCreate) => createMarker(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: MARKERS_KEY }),
+  })
+}
+
+export function useUpdateMarker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: MarkerUpdate }) => updateMarker(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: MARKERS_KEY }),
+  })
+}
+
+export function useDeleteMarker() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => deleteMarker(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: MARKERS_KEY })
+      qc.invalidateQueries({ queryKey: ['items'] })
+    },
+  })
+}
+
+// ─── Suggestions ──────────────────────────────────────────────────────────────
+
+function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs)
+    return () => clearTimeout(timer)
+  }, [value, delayMs])
+  return debounced
+}
+
+export function useSuggestions(query: string) {
+  const q = useDebouncedValue(query.trim(), 150)
+  return useQuery({
+    queryKey: [...SUGGESTIONS_KEY, q],
+    queryFn: () => fetchSuggestions(q),
+    enabled: q.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  })
+}
+
+export function useDeleteSuggestion() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => deleteSuggestion(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: SUGGESTIONS_KEY }),
   })
 }

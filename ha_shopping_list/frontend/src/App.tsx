@@ -2,7 +2,9 @@ import { useState } from 'react'
 import AddItemForm from './components/AddItemForm'
 import CategoryDrawer from './components/CategoryDrawer'
 import CategorySection from './components/CategorySection'
+import ImportDialog from './components/ImportDialog'
 import ListDrawer from './components/ListDrawer'
+import MarkerDrawer from './components/MarkerDrawer'
 import { useCategories, useDeleteCheckedItems, useItems, useLists } from './hooks/useShoppingList'
 import type { Category, Item } from './api/client'
 
@@ -11,6 +13,15 @@ export default function App() {
   const [selectedListId, setSelectedListId] = useState<number | undefined>(undefined)
   const [listDrawerOpen, setListDrawerOpen] = useState(false)
   const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false)
+  const [markerDrawerOpen, setMarkerDrawerOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const menuEntries: [string, () => void][] = [
+    ['🏷️ Kategorien', () => setCategoryDrawerOpen(true)],
+    ['🔖 Markierungen', () => setMarkerDrawerOpen(true)],
+    ['📥 Importieren', () => setImportOpen(true)],
+  ]
 
   // Once lists load, default to the first one
   const activeListId = selectedListId ?? lists[0]?.id
@@ -64,14 +75,41 @@ export default function App() {
                 Erledigte löschen ({checkedCount})
               </button>
             )}
-            <button
-              onClick={() => setCategoryDrawerOpen(true)}
-              className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-indigo-600 transition-colors px-2 py-1 rounded-lg hover:bg-gray-50"
-              title="Kategorien verwalten"
-            >
-              🏷️ Kategorien
-              <span className="text-xs text-gray-400 font-normal ml-0.5">▾</span>
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="Menü"
+                className="w-10 h-10 flex items-center justify-center text-lg text-gray-600 hover:text-indigo-600 transition-colors rounded-lg hover:bg-gray-50"
+              >
+                ⋯
+              </button>
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
+                  <ul
+                    role="menu"
+                    className="absolute right-0 top-full mt-1 z-40 w-48 bg-white border border-gray-100 rounded-lg shadow-lg py-1"
+                  >
+                    {menuEntries.map(([label, action]) => (
+                      <li key={label}>
+                        <button
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false)
+                            action()
+                          }}
+                          className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          {label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -113,6 +151,15 @@ export default function App() {
         />
       )}
       {categoryDrawerOpen && <CategoryDrawer onClose={() => setCategoryDrawerOpen(false)} />}
+      {markerDrawerOpen && <MarkerDrawer onClose={() => setMarkerDrawerOpen(false)} />}
+      {importOpen && (
+        <ImportDialog
+          categories={categories}
+          listId={activeListId}
+          listName={activeList?.name ?? 'Einkaufsliste'}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
     </div>
   )
 }
