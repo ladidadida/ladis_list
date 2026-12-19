@@ -92,6 +92,20 @@ export interface Suggestion {
   source: 'stock' | 'shopping'
 }
 
+export type ImportFormat = 'text' | 'csv'
+
+export interface ImportRow {
+  name: string
+  quantity: number
+  unit: string | null
+  area_id: number | null
+  unknown_area: string | null
+  best_before: string | null
+  frozen_on: string | null
+  min_quantity: number | null
+  note: string | null
+}
+
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -147,3 +161,11 @@ export const putAway = (entries: PutAwayEntry[]) =>
 
 export const fetchSuggestions = (q: string) =>
   request<Suggestion[]>(`/suggestions?q=${encodeURIComponent(q)}`)
+
+// ─── Import ───────────────────────────────────────────────────────────────────
+
+export const previewImport = (format: ImportFormat, content: string, defaultAreaId: number | null) =>
+  request<ImportRow[]>('/import/preview', json('POST', { format, content, default_area_id: defaultAreaId }))
+
+export const createStockBulk = (items: StockCreate[]) =>
+  request<StockItem[]>('/stock/bulk', json('POST', { items }))

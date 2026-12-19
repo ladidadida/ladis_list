@@ -13,6 +13,13 @@ the **Shopping List** add-on from this repository.
 - −/+ buttons to take items out or add more; at 0 the item stays as "leer"
 - Filters "Läuft bald ab" (MHD within 7 days or past) and "Nachkaufen" (below minimum
   stock), plus search
+- **Importieren** (menu ⋯) – paste text or load a `.txt`/`.csv` file, check the
+  editable preview, then import. Text: one item per line, leading quantities ("2x",
+  "500 g") and a trailing date as best-before ("Reis 31.03.2027"); a line ending in a
+  colon ("Gefrierschrank:") selects the area for the following lines. CSV: columns
+  detected by header (Artikel, Menge, Einheit, Bereich, MHD, Eingefroren,
+  Mindestbestand, Notiz). Unknown areas can be created from the preview. Equal entries
+  are merged.
 - Name suggestions while typing, from your stock and from the Shopping List's history
 - **🛒 Auf die Einkaufsliste** – adds the item to the first shopping list (with the
   amount missing to reach the minimum stock); nothing is added twice
@@ -46,6 +53,8 @@ PATCH/DELETE  /api/v1/stock/{id}
 POST          /api/v1/stock/{id}/adjust        (body: {"delta": -1})
 POST          /api/v1/stock/{id}/to-shopping   (body: {"list_id": null, "quantity": "2x"})
 GET           /api/v1/shopping/status | /lists | /items?list_id=&checked=
+POST          /api/v1/import/preview     (body: {"format": "text"|"csv", "content": "...", "default_area_id": 1})
+POST          /api/v1/stock/bulk         (body: {"items": [{"name": "Reis", "area_id": 1}, ...]})
 POST          /api/v1/shopping/put-away
 GET           /api/v1/suggestions?q=
 ```

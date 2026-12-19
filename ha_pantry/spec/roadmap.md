@@ -10,6 +10,8 @@
 - [x] Shopping List → stock ("Einkauf einräumen", merges equal entries, removes the
       items from the list)
 - [x] Name suggestions from stock and Shopping List history
+- [x] Import from text (area headers, quantities, trailing best-before date) and CSV,
+      with editable preview and creation of missing areas
 
 ## Open / ideas
 

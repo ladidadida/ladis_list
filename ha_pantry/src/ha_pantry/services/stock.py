@@ -99,7 +99,7 @@ def delete_stock(session: Session, item_id: int) -> bool:
     return True
 
 
-def store(session: Session, entry: PutAwayEntry) -> StockDB:
+def store(session: Session, entry: PutAwayEntry | StockCreate) -> StockDB:
     """Add to a matching entry (same name, area, unit and dates) or create a new one.
 
     Caller commits.

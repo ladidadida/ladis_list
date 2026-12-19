@@ -4,6 +4,7 @@ import {
   adjustStock,
   createArea,
   createStock,
+  createStockBulk,
   deleteArea,
   deleteStock,
   fetchAreas,
@@ -189,5 +190,13 @@ export function useSuggestions(query: string) {
     enabled: q.length > 0,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
+  })
+}
+
+export function useCreateStockBulk() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (items: StockCreate[]) => createStockBulk(items),
+    onSuccess: () => qc.invalidateQueries({ queryKey: STOCK_KEY }),
   })
 }

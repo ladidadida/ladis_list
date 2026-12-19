@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { StockItem } from './api/client'
 import AreaSheet from './components/AreaSheet'
+import ImportSheet from './components/ImportSheet'
 import ItemSheet from './components/ItemSheet'
 import PutAwaySheet from './components/PutAwaySheet'
 import StockRow from './components/StockRow'
@@ -37,6 +38,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [areasOpen, setAreasOpen] = useState(false)
   const [putAwayOpen, setPutAwayOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
@@ -98,6 +100,7 @@ export default function App() {
                   {(
                     [
                       ['🛒 Einkauf einräumen', () => setPutAwayOpen(true), !shoppingAvailable],
+                      ['📥 Importieren', () => setImportOpen(true), areas.length === 0],
                       ['🗂️ Bereiche', () => setAreasOpen(true), false],
                     ] as const
                   ).map(([label, action, disabled]) => (
@@ -112,7 +115,9 @@ export default function App() {
                         className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 disabled:text-gray-300"
                       >
                         {label}
-                        {disabled && <span className="block text-xs">Shopping List nicht erreichbar</span>}
+                        {disabled && label.includes('Einkauf') && (
+                          <span className="block text-xs">Shopping List nicht erreichbar</span>
+                        )}
                       </button>
                     </li>
                   ))}
@@ -225,6 +230,16 @@ export default function App() {
         />
       )}
       {areasOpen && <AreaSheet itemCounts={counts} onClose={() => setAreasOpen(false)} />}
+      {importOpen && (
+        <ImportSheet
+          areas={areas}
+          onClose={() => setImportOpen(false)}
+          onDone={(message) => {
+            setImportOpen(false)
+            setToast(message)
+          }}
+        />
+      )}
       {putAwayOpen && (
         <PutAwaySheet
           areas={areas}
