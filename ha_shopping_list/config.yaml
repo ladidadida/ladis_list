@@ -1,6 +1,6 @@
 ---
 name: Shopping List
-version: "0.2.0"
+version: "0.2.1"
 slug: ha_shopping_list
 description: A fast, mobile-friendly shopping list for Home Assistant.
 url: https://github.com/ladidadida/ladis_list
