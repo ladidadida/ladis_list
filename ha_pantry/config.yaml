@@ -1,0 +1,30 @@
+---
+name: Lager
+version: "0.1.0"
+slug: ha_pantry
+description: Pantry and freezer stock, linked to the Shopping List.
+url: https://github.com/ladidadida/ladis_list
+image: ghcr.io/ladidadida/ha_pantry/{arch}
+
+arch:
+  - aarch64
+  - amd64
+
+ingress: true
+ingress_port: 8101
+panel_icon: mdi:fridge-outline
+panel_title: Lager
+panel_admin: false
+
+startup: application
+boot: auto
+init: false
+
+options:
+  log_level: info
+  shopping_list_url: ""
+  shopping_list_api_key: ""
+schema:
+  log_level: list(trace|debug|info|warning|error|fatal)
+  shopping_list_url: str
+  shopping_list_api_key: str

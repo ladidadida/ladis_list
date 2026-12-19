@@ -121,7 +121,7 @@ Goal: installable and runnable as a local HA add-on.
 These items are explicitly deferred until Phase 1–4 are stable.
 
 - [x] **Recipe module hook** – dedicated endpoint `POST /api/v1/items/bulk` for external services to push a list of items at once
-- [ ] **Pantry / stock integration** – link items to a stock level; automatically add to list when stock drops below threshold
+- [x] **Pantry / stock integration** – realised as the separate `ha_pantry` add-on, which uses this add-on's REST API (2026-12-19)
 - [ ] **Sharing / multi-user** – per-session write tokens so multiple household members can edit concurrently
 - [ ] **Offline support** – Service Worker + background sync for poor-connectivity environments
 - [ ] **Import / Export** – CSV or JSON round-trip for backup and migration (import of text/CSV done in Phase 6; export and Excel still open)

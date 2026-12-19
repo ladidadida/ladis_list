@@ -12,6 +12,8 @@ Add-ons in this repository:
 - `ha_shopping_list/`: a self-hosted shopping list manager with a FastAPI backend, a
   React frontend (served as static files), and SQLite persistence. Deployed via HA
   Ingress, with an optional direct port for automations.
+- `ha_pantry/`: a pantry/stock manager ("Lager"), same stack. Talks to
+  `ha_shopping_list` only through its REST API (see `ha_pantry/AGENTS.md`).
 - `ha_todo_manager/`: a Kanban-style todo manager, same stack. Currently a skeleton
   only (see its own `AGENTS.md` and `spec/roadmap.md` for design and build order).
 

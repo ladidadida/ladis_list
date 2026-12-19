@@ -25,7 +25,7 @@ A fast, mobile-friendly shopping list add-on for Home Assistant.
 | Option | Default | Description |
 |---|---|---|
 | `log_level` | `info` | Logging verbosity: `trace`, `debug`, `info`, `warning`, `error`, `fatal` |
-| `api_key` | `""` (disabled) | If set, requests to the REST API (port `8099`) that don't come through HA Ingress must send a matching `X-API-Key` header. Leave empty to allow any request on that port. |
+| `api_key` | `""` (disabled) | If set, requests to the REST API (port `8099`) that don't come through HA Ingress must send a matching `X-API-Key` header. Leave empty to allow any request on that port. If you use the **Lager** add-on, enter the same key there as `shopping_list_api_key`. |
 
 ## Usage
 
