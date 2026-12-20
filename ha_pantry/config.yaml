@@ -1,6 +1,6 @@
 ---
 name: Lager
-version: "0.1.0"
+version: "0.2.0"
 slug: ha_pantry
 description: Pantry and freezer stock, linked to the Shopping List.
 url: https://github.com/ladidadida/ladis_list
