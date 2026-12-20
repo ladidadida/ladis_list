@@ -4,7 +4,10 @@ import AreaSheet from './components/AreaSheet'
 import ImportSheet from './components/ImportSheet'
 import ItemSheet from './components/ItemSheet'
 import PutAwaySheet from './components/PutAwaySheet'
+import ScanResultSheet, { type StorePrefill } from './components/ScanResultSheet'
+import ScanSheet from './components/ScanSheet'
 import StockRow from './components/StockRow'
+import { useKeyboardScanner } from './hooks/useKeyboardScanner'
 import { useAreas, useShoppingStatus, useStock, useToShopping } from './hooks/usePantry'
 import { EXPIRY_WARN_DAYS, daysUntil, formatAmount } from './lib/format'
 
@@ -40,6 +43,18 @@ export default function App() {
   const [putAwayOpen, setPutAwayOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [scanning, setScanning] = useState(false)
+  const [scannedCode, setScannedCode] = useState<string | null>(null)
+  const [prefill, setPrefill] = useState<StorePrefill | undefined>(undefined)
+
+  const sheetOpen =
+    editing !== undefined || areasOpen || putAwayOpen || importOpen || scanning || scannedCode !== null
+  useKeyboardScanner(showScan, areas.length > 0 && !sheetOpen)
+
+  function showScan(code: string) {
+    setScanning(false)
+    setScannedCode(code)
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -73,6 +88,14 @@ export default function App() {
 
   function openNew(areaId?: number) {
     setNewInArea(areaId)
+    setPrefill(undefined)
+    setEditing(null)
+  }
+
+  function storeScanned(data: StorePrefill) {
+    setScannedCode(null)
+    setNewInArea(undefined)
+    setPrefill(data)
     setEditing(null)
   }
 
@@ -204,13 +227,26 @@ export default function App() {
       </main>
 
       {areas.length > 0 && (
-        <button
-          onClick={() => openNew()}
-          aria-label="Artikel ins Lager legen"
-          className="fixed bottom-6 right-6 z-20 w-14 h-14 rounded-full bg-indigo-500 text-white text-3xl shadow-lg hover:bg-indigo-600 active:bg-indigo-700"
-        >
-          +
-        </button>
+        <div className="fixed bottom-6 right-6 z-20 flex flex-col items-center gap-3">
+          <button
+            onClick={() => setScanning(true)}
+            aria-label="Barcode scannen"
+            title="Barcode scannen"
+            className="w-12 h-12 rounded-full bg-white text-xl shadow-lg border border-gray-100 hover:bg-gray-50 active:bg-gray-100"
+          >
+            <svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto text-indigo-600" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+              <path d="M7 8v8M10 8v8M13 8v8M17 8v8" />
+            </svg>
+          </button>
+          <button
+            onClick={() => openNew()}
+            aria-label="Artikel ins Lager legen"
+            className="w-14 h-14 rounded-full bg-indigo-500 text-white text-3xl shadow-lg hover:bg-indigo-600 active:bg-indigo-700"
+          >
+            +
+          </button>
+        </div>
       )}
 
       {toast && (
@@ -224,9 +260,25 @@ export default function App() {
           item={editing}
           areas={areas}
           defaultAreaId={newInArea}
+          prefill={editing === null ? prefill : undefined}
           shoppingAvailable={shoppingAvailable}
           onToShopping={sendToShopping}
           onClose={() => setEditing(undefined)}
+        />
+      )}
+      {scanning && <ScanSheet onDetected={showScan} onClose={() => setScanning(false)} />}
+      {scannedCode !== null && (
+        <ScanResultSheet
+          key={scannedCode}
+          code={scannedCode}
+          areas={areas}
+          stock={stock}
+          onStore={storeScanned}
+          onScanAgain={() => {
+            setScannedCode(null)
+            setScanning(true)
+          }}
+          onClose={() => setScannedCode(null)}
         />
       )}
       {areasOpen && <AreaSheet itemCounts={counts} onClose={() => setAreasOpen(false)} />}

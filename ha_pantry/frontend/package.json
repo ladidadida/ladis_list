@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.1",
+    "barcode-detector": "^3.2.6",
     "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+    "react-dom": "^19.2.5",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

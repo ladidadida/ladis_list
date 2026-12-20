@@ -16,5 +16,10 @@ conventions; stack and tooling are identical to `ha_shopping_list`.
 - Routes needing the Shopping List depend on `get_shopping_client`; tests override it
   with `FakeShoppingList` from `tests/conftest.py` (an `httpx.MockTransport`).
 - Shopping List unreachable → `502` on bridge routes; stock features keep working.
+- Barcodes: `services/barcodes.py` (saved mappings, lookup) and `services/products.py`
+  (Open Food Facts via `ProductLookup`, dependency `get_product_lookup`, `None` when the
+  `product_lookup` option is off; tests override it with `FakeOpenFoodFacts`). The
+  frontend's `lib/scanner.ts` must keep the zxing `.wasm` served from the add-on's own
+  assets (`locateFile` override) – the library's default is a CDN.
 
 See `spec/roadmap.md` for scope and open items.

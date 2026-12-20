@@ -17,6 +17,7 @@ from sqlmodel.pool import StaticPool
 import ha_pantry.database as db_module
 from ha_pantry.app import create_app
 from ha_pantry.database import get_session
+from ha_pantry.services.products import ProductLookup, get_product_lookup
 from ha_pantry.services.shopping import ShoppingListClient, get_shopping_client
 
 
@@ -84,6 +85,24 @@ class FakeShoppingList:
         return httpx.Response(404)
 
 
+@dataclass
+class FakeOpenFoodFacts:
+    """Serves ``/api/v2/product/{code}`` from a dict of products."""
+
+    products: dict[str, dict[str, Any]] = field(default_factory=dict)
+    online: bool = True
+    requested: list[str] = field(default_factory=list)
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        if not self.online:
+            raise httpx.ConnectError("offline", request=request)
+        code = request.url.path.rsplit("/", 1)[1]
+        self.requested.append(code)
+        if code not in self.products:
+            return httpx.Response(404, json={"code": code, "status": 0})
+        return httpx.Response(200, json={"code": code, "status": 1, "product": self.products[code]})
+
+
 @pytest.fixture(name="engine")
 def engine_fixture():
     """In-memory SQLite engine shared across the test via StaticPool."""
@@ -113,8 +132,15 @@ def shopping_fixture() -> FakeShoppingList:
     return FakeShoppingList()
 
 
+@pytest.fixture(name="off")
+def off_fixture() -> FakeOpenFoodFacts:
+    return FakeOpenFoodFacts()
+
+
 @pytest.fixture(name="client")
-def client_fixture(engine, session: Session, shopping: FakeShoppingList) -> Generator[TestClient]:
+def client_fixture(
+    engine, session: Session, shopping: FakeShoppingList, off: FakeOpenFoodFacts
+) -> Generator[TestClient]:
     def override_get_session() -> Generator[Session]:
         yield session
 
@@ -125,9 +151,15 @@ def client_fixture(engine, session: Session, shopping: FakeShoppingList) -> Gene
         yield client
         client.close()
 
+    def override_product_lookup() -> Generator[ProductLookup]:
+        lookup = ProductLookup("http://off.test", transport=httpx.MockTransport(off.handle))
+        yield lookup
+        lookup.close()
+
     app = create_app()
     app.dependency_overrides[get_session] = override_get_session
     app.dependency_overrides[get_shopping_client] = override_shopping_client
+    app.dependency_overrides[get_product_lookup] = override_product_lookup
     with TestClient(app, raise_server_exceptions=False) as client:
         yield client
     app.dependency_overrides.clear()

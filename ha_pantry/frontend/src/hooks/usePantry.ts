@@ -13,13 +13,16 @@ import {
   fetchShoppingStatus,
   fetchStock,
   fetchSuggestions,
+  lookupBarcode,
   putAway,
   reorderAreas,
+  saveBarcode,
   stockToShopping,
   updateArea,
   updateStock,
   type AreaCreate,
   type AreaUpdate,
+  type BarcodeSave,
   type PutAwayEntry,
   type StockCreate,
   type StockItem,
@@ -199,4 +202,18 @@ export function useCreateStockBulk() {
     mutationFn: (items: StockCreate[]) => createStockBulk(items),
     onSuccess: () => qc.invalidateQueries({ queryKey: STOCK_KEY }),
   })
+}
+
+export function useBarcodeLookup(code: string | null) {
+  return useQuery({
+    queryKey: ['barcode', code],
+    queryFn: () => lookupBarcode(code!),
+    enabled: code !== null,
+    gcTime: 0,
+    retry: false,
+  })
+}
+
+export function useSaveBarcode() {
+  return useMutation({ mutationFn: (data: BarcodeSave) => saveBarcode(data) })
 }

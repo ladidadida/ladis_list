@@ -36,6 +36,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="API key of the Shopping List add-on (overrides SHOPPING_LIST_API_KEY env var)",
     )
 
+    parser.add_argument(
+        "--product-lookup",
+        choices=["true", "false"],
+        default=None,
+        help="Look up unknown barcodes in Open Food Facts (overrides PRODUCT_LOOKUP env var)",
+    )
+
     args = parser.parse_args(argv)
 
     # Push CLI overrides into env before Settings is instantiated.
@@ -51,6 +58,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         os.environ["SHOPPING_LIST_URL"] = args.shopping_list_url
     if args.shopping_list_api_key:
         os.environ["SHOPPING_LIST_API_KEY"] = args.shopping_list_api_key
+    if args.product_lookup:
+        os.environ["PRODUCT_LOOKUP"] = args.product_lookup
 
     from .settings import get_settings
 

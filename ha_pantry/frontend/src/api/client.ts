@@ -106,6 +106,24 @@ export interface ImportRow {
   note: string | null
 }
 
+export interface ScanResult {
+  code: string
+  name: string | null
+  unit: string | null
+  area_id: number | null
+  source: 'local' | 'openfoodfacts' | null
+  brand: string | null
+  package: string | null
+  stock: StockItem[]
+}
+
+export interface BarcodeSave {
+  code: string
+  name: string
+  unit: string | null
+  area_id: number | null
+}
+
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -169,3 +187,10 @@ export const previewImport = (format: ImportFormat, content: string, defaultArea
 
 export const createStockBulk = (items: StockCreate[]) =>
   request<StockItem[]>('/stock/bulk', json('POST', { items }))
+
+// ─── Barcodes ─────────────────────────────────────────────────────────────────
+
+export const lookupBarcode = (code: string) =>
+  request<ScanResult>(`/barcodes/lookup?code=${encodeURIComponent(code)}`)
+
+export const saveBarcode = (data: BarcodeSave) => request<unknown>('/barcodes', json('PUT', data))

@@ -13,6 +13,8 @@ the **Shopping List** add-on from this repository.
 - −/+ buttons to take items out or add more; at 0 the item stays as "leer"
 - Filters "Läuft bald ab" (MHD within 7 days or past) and "Nachkaufen" (below minimum
   stock), plus search
+- **Barcode scanning** (button above +) – camera, photo or a USB/Bluetooth scanner,
+  see [Scanning](#scanning)
 - **Importieren** (menu ⋯) – text or CSV with an editable preview, see
   [Import](#import)
 - Name suggestions while typing, from your stock and from the Shopping List's history
@@ -22,6 +24,29 @@ the **Shopping List** add-on from this repository.
   choose area and best-before date per item, and they move into the stock and are
   removed from the shopping list. Equal items (same name, area, unit and dates) are
   merged by adding up the quantity.
+
+## Scanning
+
+Tap the barcode button above **+**. EAN/UPC barcodes, Code 128/39, ITF, QR and
+DataMatrix codes are recognised.
+
+- **Live camera** – needs Home Assistant to be opened via **HTTPS** (e.g. Nabu Casa or
+  your own certificate); browsers and the companion app only allow camera access on
+  secure pages. Allow camera access when asked.
+- **📷 Foto vom Barcode aufnehmen** – works without HTTPS: take a photo, the code is
+  read from it.
+- **Code eintippen** – type the number below the barcode.
+- **Hand scanner** – USB or Bluetooth scanners that act as a keyboard work on the main
+  screen without opening anything: just scan.
+
+After a scan you see which entries of that product are in stock, with −/+ to take one
+out or add one. **Einlagern…** opens the usual form, pre-filled with name, unit and
+area. Unknown codes: enter a name once – the pantry remembers the code with name, unit
+and area, so the next scan finds it right away.
+
+For codes it doesn't know yet, the pantry asks [Open Food Facts](https://world.openfoodfacts.org)
+for the product name (only the barcode number is sent). Turn this off with
+`product_lookup: false`.
 
 ## Import
 
@@ -85,6 +110,7 @@ be quoted, e.g. `"Kaffee, gemahlen"`.
 | `log_level` | `info` | Logging verbosity |
 | `shopping_list_url` | `""` | Base URL of the Shopping List add-on. Leave empty: it is found automatically when both add-ons are installed from this repository. |
 | `shopping_list_api_key` | `""` | Only needed if `api_key` is set in the Shopping List add-on. |
+| `product_lookup` | `true` | Look up unknown barcodes in Open Food Facts. |
 
 Without a reachable Shopping List the pantry works on its own; the integration buttons
 are disabled.
@@ -107,4 +133,7 @@ POST          /api/v1/import/preview     (body: {"format": "text"|"csv", "conten
 POST          /api/v1/stock/bulk         (body: {"items": [{"name": "Reis", "area_id": 1}, ...]})
 POST          /api/v1/shopping/put-away
 GET           /api/v1/suggestions?q=
+GET           /api/v1/barcodes/lookup?code=   (saved product, else Open Food Facts, plus matching stock)
+GET/PUT       /api/v1/barcodes           (PUT body: {"code": "4006381333931", "name": "Haferflocken", "unit": null, "area_id": 3})
+DELETE        /api/v1/barcodes/{id}
 ```

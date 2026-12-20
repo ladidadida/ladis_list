@@ -19,7 +19,7 @@ from starlette.types import ASGIApp
 from ._version import __version__
 from .database import create_db_and_tables, get_engine
 from .models.area import AreaDB
-from .routers import areas, importer, shopping, stock
+from .routers import areas, barcodes, importer, shopping, stock
 from .settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -114,6 +114,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
     app.include_router(areas.router, prefix="/api/v1")
+    app.include_router(barcodes.router, prefix="/api/v1")
     app.include_router(importer.router, prefix="/api/v1")
     app.include_router(stock.router, prefix="/api/v1")
     app.include_router(shopping.router, prefix="/api/v1")

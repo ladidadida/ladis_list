@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     log_level: str = "info"
     shopping_list_url: str = ""
     shopping_list_api_key: str = ""
+    product_lookup: bool = True
 
     @property
     def db_url(self) -> str:

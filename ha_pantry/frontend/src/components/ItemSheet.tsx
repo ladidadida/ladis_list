@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import type { Area, StockCreate, StockItem } from '../api/client'
-import { useCreateStock, useDeleteStock, useUpdateStock } from '../hooks/usePantry'
+import { useCreateStock, useDeleteStock, useSaveBarcode, useUpdateStock } from '../hooks/usePantry'
 import { formatAmount, parseAmount, todayIso } from '../lib/format'
 import NameInput from './NameInput'
+import type { StorePrefill } from './ScanResultSheet'
 import Sheet from './Sheet'
 
 interface Props {
   item: StockItem | null
   areas: Area[]
   defaultAreaId: number | undefined
+  prefill?: StorePrefill
   shoppingAvailable: boolean
   onToShopping: (item: StockItem) => void
   onClose: () => void
@@ -18,18 +20,20 @@ const inputClass =
   'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400'
 const labelClass = 'flex flex-col gap-1 text-xs text-gray-500'
 
-export default function ItemSheet({ item, areas, defaultAreaId, shoppingAvailable, onToShopping, onClose }: Props) {
+export default function ItemSheet({ item, areas, defaultAreaId, prefill, shoppingAvailable, onToShopping, onClose }: Props) {
   const create = useCreateStock()
   const update = useUpdateStock()
   const remove = useDeleteStock()
+  const saveBarcode = useSaveBarcode()
 
-  const initialArea = item?.area_id ?? defaultAreaId ?? areas[0]?.id
+  const prefillArea = areas.find((a) => a.id === prefill?.area_id)?.id
+  const initialArea = item?.area_id ?? prefillArea ?? defaultAreaId ?? areas[0]?.id
   const isFreezer = (id: number | undefined) => areas.find((a) => a.id === id)?.is_freezer ?? false
 
-  const [name, setName] = useState(item?.name ?? '')
+  const [name, setName] = useState(item?.name ?? prefill?.name ?? '')
   const [areaId, setAreaId] = useState<number | undefined>(initialArea)
   const [quantity, setQuantity] = useState(item ? formatAmount(item.quantity) : '1')
-  const [unit, setUnit] = useState(item?.unit ?? '')
+  const [unit, setUnit] = useState(item?.unit ?? prefill?.unit ?? '')
   const [bestBefore, setBestBefore] = useState(item?.best_before ?? '')
   const [frozenOn, setFrozenOn] = useState(item?.frozen_on ?? (isFreezer(initialArea) ? todayIso() : ''))
   const [minQuantity, setMinQuantity] = useState(item?.min_quantity != null ? formatAmount(item.min_quantity) : '')
@@ -60,15 +64,26 @@ export default function ItemSheet({ item, areas, defaultAreaId, shoppingAvailabl
       min_quantity: minAmount,
       note: note.trim() || null,
     }
-    const options = { onSuccess: onClose, onError: () => setError('Speichern fehlgeschlagen.') }
-    if (item) update.mutate({ id: item.id, data }, options)
-    else create.mutate(data, options)
+    const onError = () => setError('Speichern fehlgeschlagen.')
+    if (item) {
+      update.mutate({ id: item.id, data }, { onSuccess: onClose, onError })
+      return
+    }
+    create.mutate(data, {
+      onSuccess: () => {
+        if (prefill?.barcode) {
+          saveBarcode.mutate({ code: prefill.barcode, name: data.name, unit: data.unit ?? null, area_id: data.area_id })
+        }
+        onClose()
+      },
+      onError,
+    })
   }
 
   return (
     <Sheet title={item ? 'Artikel bearbeiten' : 'Ins Lager legen'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
-        <NameInput value={name} onChange={setName} autoFocus={!item} />
+        <NameInput value={name} onChange={setName} autoFocus={!item && !prefill} />
         <label className={labelClass}>
           Bereich
           <select value={areaId ?? ''} onChange={(e) => changeArea(Number(e.target.value))} className={inputClass}>

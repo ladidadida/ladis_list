@@ -24,7 +24,9 @@ options:
   log_level: info
   shopping_list_url: ""
   shopping_list_api_key: ""
+  product_lookup: true
 schema:
   log_level: list(trace|debug|info|warning|error|fatal)
   shopping_list_url: str
   shopping_list_api_key: str
+  product_lookup: bool
